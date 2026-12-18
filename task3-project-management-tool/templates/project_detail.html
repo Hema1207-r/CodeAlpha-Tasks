@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block title %}{{ project.name }}{% endblock %}{% block content %}
+<a href="{% url 'home' %}">← All projects</a><div class="row" style="justify-content:space-between"><div><h1>{{ project.name }}</h1><p class="muted">{{ project.description }}</p></div><a class="button" href="{% url 'create_task' project.id %}">+ Add task</a></div>
+<section class="panel"><h2>Team members</h2><p>{% for member in members %}<span class="tag">@{{ member.username }}</span> {% endfor %}</p>
+{% if project.owner == request.user %}<form class="row" method="post" action="{% url 'add_member' project.id %}">{% csrf_token %}<input style="max-width:280px" name="username" placeholder="Existing account username" required><button class="secondary">Add member</button></form><p class="muted">Members must register an account before they can be added.</p>{% endif %}</section>
+<h2>Task board</h2><div class="grid">
+{% for code,label in status_choices %}<section class="card"><h3>{{ label }}</h3>{% for task in tasks %}{% if task.status == code %}<article class="panel"><strong>{{ task.title }}</strong><p>{{ task.description|default:"No description" }}</p><p><span class="tag">{{ task.get_priority_display }}</span> {% if task.assigned_to %}<span class="muted">@{{ task.assigned_to.username }}</span>{% else %}<span class="muted">Unassigned</span>{% endif %}</p>{% if task.due_date %}<p class="muted">Due: {{ task.due_date }}</p>{% endif %}
+<form method="post" action="{% url 'update_task' task.id %}">{% csrf_token %}<select name="status">{% for value,text in status_choices %}<option value="{{ value }}" {% if task.status == value %}selected{% endif %}>{{ text }}</option>{% endfor %}</select><button class="secondary">Update status</button></form>
+{% for comment in task.comments.all %}<p><small><strong>{{ comment.user.username }}</strong>: {{ comment.body }}</small></p>{% endfor %}
+<form method="post" action="{% url 'add_comment' task.id %}">{% csrf_token %}<input name="body" maxlength="700" placeholder="Add a comment..." required><button class="secondary">Comment</button></form></article>{% endif %}{% endfor %}</section>{% endfor %}
+</div>{% endblock %}

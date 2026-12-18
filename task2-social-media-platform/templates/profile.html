@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block title %}@{{ person.username }}{% endblock %}{% block content %}
+<section class="panel"><h1>@{{ person.username }}</h1><p>{{ profile_obj.bio|default:"No bio added yet." }}</p><p class="muted">{{ followers }} followers · {{ following }} following · {{ posts.count }} posts</p>
+{% if person == request.user %}<form method="post">{% csrf_token %}<label>Update your bio</label><textarea name="bio" maxlength="240">{{ profile_obj.bio }}</textarea><button>Save profile</button></form>
+{% elif request.user.is_authenticated %}<form method="post" action="{% url 'follow_toggle' person.username %}">{% csrf_token %}<button>{% if is_following %}Unfollow{% else %}Follow{% endif %}</button></form>{% endif %}</section>
+<h2>Posts</h2>{% for post in posts %}<article class="card"><p>{{ post.caption|linebreaksbr }}</p>{% if post.image_url %}<img class="post-image" src="{{ post.image_url }}" alt="Post image">{% endif %}<span class="muted">{{ post.created_at|date:"M d, Y" }} · {{ post.likes.count }} likes</span></article>{% empty %}<p>No posts yet.</p>{% endfor %}{% endblock %}

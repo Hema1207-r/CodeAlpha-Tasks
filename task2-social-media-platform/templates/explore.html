@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block title %}Explore{% endblock %}{% block content %}<h1>Discover people</h1><div class="grid">{% for person in people %}<section class="card"><h3>@{{ person.username }}</h3><a class="button secondary" href="{% url 'profile' person.username %}">View profile</a></section>{% empty %}<p>No other users yet.</p>{% endfor %}</div>{% endblock %}

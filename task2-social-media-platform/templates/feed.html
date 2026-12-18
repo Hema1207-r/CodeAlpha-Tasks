@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block title %}Your feed{% endblock %}{% block content %}
+<div class="row" style="justify-content:space-between"><h1>Your feed</h1><a class="button secondary" href="{% url 'explore' %}">Find people</a></div>
+<section class="panel"><h3>Share something</h3><form method="post" action="{% url 'create_post' %}">{% csrf_token %}
+<textarea name="caption" rows="3" maxlength="2000" placeholder="What's happening?" required></textarea>
+<input name="image_url" type="url" placeholder="Optional image URL (https://...)"><button>Publish post</button></form></section>
+{% for post in posts %}<article class="card"><div class="row"><strong><a href="{% url 'profile' post.author.username %}">@{{ post.author.username }}</a></strong><span class="muted">{{ post.created_at|date:"M d, Y H:i" }}</span></div>
+<p>{{ post.caption|linebreaksbr }}</p>{% if post.image_url %}<img class="post-image" src="{{ post.image_url }}" alt="Post image">{% endif %}
+<div class="actions"><form method="post" action="{% url 'like_toggle' post.id %}">{% csrf_token %}<button class="secondary">Like · {{ post.likes.count }}</button></form><span class="muted">{{ post.comments.count }} comments</span>
+{% if post.author == request.user %}<form method="post" action="{% url 'delete_post' post.id %}">{% csrf_token %}<button class="danger">Delete</button></form>{% endif %}</div>
+{% for comment in post.comments.all %}<p><strong>{{ comment.user.username }}</strong> {{ comment.body }}</p>{% endfor %}
+<form method="post" action="{% url 'add_comment' post.id %}">{% csrf_token %}<input name="body" placeholder="Write a comment..." maxlength="500" required><button class="secondary">Comment</button></form></article>
+{% empty %}<section class="panel"><p>No posts in your feed yet. Find people to follow or publish your first post.</p><a href="{% url 'explore' %}">Explore users</a></section>{% endfor %}{% endblock %}
